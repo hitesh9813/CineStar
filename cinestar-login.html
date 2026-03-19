@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CineStar – Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0c10;--surface:#13151c;--card:#1a1d27;--accent:#e50914;--accent2:#f5a623;--text:#e8e8e8;--muted:#7a7f94;--border:#252836}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* BG */
+.bg-wrap{position:fixed;inset:0;z-index:0}
+.bg-grad{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,#1a0505 0%,#0b0c10 65%)}
+.bg-grid{position:absolute;inset:0;opacity:.04;background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,.4) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,.4) 40px)}
+.bg-glow{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(229,9,20,.12) 0%,transparent 70%);top:-100px;left:-100px}
+
+/* LAYOUT */
+.wrap{position:relative;z-index:1;min-height:100vh;display:flex;align-items:stretch}
+
+/* LEFT */
+.left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px 56px;max-width:600px}
+.brand-logo{font-family:'Bebas Neue',cursive;font-size:4.5rem;letter-spacing:4px;color:var(--accent);text-shadow:0 0 40px rgba(229,9,20,.4);line-height:1;margin-bottom:8px}
+.brand-logo span{color:var(--accent2)}
+.brand-tag{color:var(--muted);font-size:.95rem;letter-spacing:1.5px;margin-bottom:48px}
+.features{display:flex;flex-direction:column;gap:14px;max-width:380px}
+.feat-item{display:flex;align-items:center;gap:16px;padding:16px 20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;transition:border-color .2s}
+.feat-item:hover{border-color:rgba(229,9,20,.2)}
+.feat-icon{font-size:1.7rem;flex-shrink:0;width:44px;text-align:center}
+.feat-txt strong{display:block;font-size:.92rem;font-weight:700;margin-bottom:2px}
+.feat-txt span{font-size:.77rem;color:var(--muted)}
+.poster-row{display:flex;gap:10px;margin-top:44px;opacity:.3}
+.poster-thumb{width:68px;height:100px;border-radius:8px;background:var(--card);border:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:1.7rem;overflow:hidden;flex-shrink:0}
+.poster-thumb img{width:100%;height:100%;object-fit:cover}
+
+/* RIGHT */
+.right{width:460px;flex-shrink:0;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.right-inner{padding:44px 40px;flex:1;display:flex;flex-direction:column}
+.r-logo{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:2px;color:var(--accent);margin-bottom:3px}
+.r-logo span{color:var(--accent2)}
+.r-sub{font-size:.8rem;color:var(--muted);margin-bottom:28px}
+
+/* ROLE SELECTOR */
+.role-wrap{display:flex;gap:10px;margin-bottom:28px}
+.role-btn{flex:1;padding:14px 10px;border-radius:12px;border:2px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;font-size:.88rem;font-weight:700;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.role-btn .rb-icon{font-size:1.6rem}
+.role-btn:hover{border-color:rgba(229,9,20,.3);color:var(--text)}
+.role-btn.active{border-color:var(--accent);background:rgba(229,9,20,.08);color:var(--text)}
+
+/* FORMS */
+.form-panel{display:none}
+.form-panel.active{display:block}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase}
+.inp-wrap{position:relative}
+.fg input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:12px 15px;color:var(--text);font-size:.9rem;outline:none;transition:border-color .25s,box-shadow .25s;font-family:inherit}
+.fg input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(229,9,20,.1)}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;padding:2px}
+.btn-login{width:100%;background:var(--accent);color:#fff;border:none;border-radius:9px;padding:13px;font-weight:800;font-size:.95rem;cursor:pointer;transition:background .2s,transform .1s;font-family:inherit;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-login:hover{background:#c0070f}
+.btn-login:active{transform:scale(.98)}
+.btn-login .arrow{transition:transform .2s}
+.btn-login:hover .arrow{transform:translateX(4px)}
+
+/* ADMIN NOTICE */
+.admin-notice{background:rgba(229,9,20,.07);border:1px solid rgba(229,9,20,.18);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:.8rem;color:var(--muted);line-height:1.6}
+.admin-notice strong{color:var(--accent);font-size:.82rem}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--muted);font-size:.75rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* GUEST BTN */
+.btn-guest{width:100%;background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--border);border-radius:9px;padding:11px;font-weight:700;font-size:.85rem;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-guest:hover{background:rgba(255,255,255,.08);color:var(--text);border-color:rgba(255,255,255,.15)}
+
+/* ERROR */
+.err-box{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:9px 12px;font-size:.8rem;color:#f87171;margin-top:10px;display:none}
+
+/* SIGNUP LINK */
+.signup-link-row{margin-top:22px;padding-top:18px;border-top:1px solid var(--border);text-align:center;font-size:.82rem;color:var(--muted)}
+.signup-link-row a{color:var(--accent2);font-weight:700;cursor:pointer}
+.signup-link-row a:hover{text-decoration:underline}
+
+/* ─── SIGN UP SLIDE PANEL ─── */
+.signup-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s}
+.signup-overlay.open{opacity:1;pointer-events:all}
+.signup-box{background:var(--surface);border:1px solid var(--border);border-radius:22px 22px 0 0;width:100%;max-width:500px;padding:34px 36px 48px;transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.signup-overlay.open .signup-box{transform:translateY(0)}
+.su-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.su-head h2{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:1.5px}
+.su-close{background:rgba(255,255,255,.08);border:none;color:var(--text);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.su-close:hover{background:rgba(255,255,255,.15)}
+.su-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.suc-box{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:8px;padding:9px 12px;font-size:.8rem;color:#4ade80;margin-top:10px;display:none}
+
+/* LOADING OVERLAY */
+.loading-overlay{position:fixed;inset:0;z-index:500;background:rgba(11,12,16,.95);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.loading-overlay.show{display:flex}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-size:.9rem;color:var(--muted);font-weight:600}
+
+/* RESPONSIVE */
+@media(max-width:820px){
+  .left{display:none}
+  .right{width:100%;border-left:none}
+  .right-inner{padding:36px 28px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-wrap">
+  <div class="bg-grad"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+</div>
+
+<div class="wrap">
+  <!-- LEFT PANEL -->
+  <div class="left">
+    <div class="brand-logo">Cine<span>Star</span></div>
+    <div class="brand-tag">MOVIES · WEB SERIES · DOWNLOADS</div>
+    <div class="features">
+      <div class="feat-item"><div class="feat-icon">🎬</div><div class="feat-txt"><strong>1000+ Movies</strong><span>Bollywood, Hollywood, South Indian & more</span></div></div>
+      <div class="feat-item"><div class="feat-icon">📺</div><div class="feat-txt"><strong>Web Series</strong><span>Sab popular OTT series ek jagah</span></div></div>
+      <div class="feat-item"><div class="feat-icon">⬇️</div><div class="feat-txt"><strong>Free Download</strong><span>4K, 1080p, 720p — bilkul free</span></div></div>
+      <div class="feat-item"><div class="feat-icon">❤️</div><div class="feat-txt"><strong>Personal Watchlist</strong><span>Favourite movies save karo</span></div></div>
+    </div>
+    <div class="poster-row" id="posterRow"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right">
+    <div class="right-inner">
+      <div class="r-logo">Cine<span>Star</span></div>
+      <div class="r-sub">Apna role choose karke login karo</div>
+
+      <!-- ROLE SELECTOR -->
+      <div class="role-wrap">
+        <button class="role-btn" id="roleAudience" onclick="setRole('audience')">
+          <span class="rb-icon">🎭</span>
+          <span>Audience</span>
+        </button>
+        <button class="role-btn" id="roleAdmin" onclick="setRole('admin')">
+          <span class="rb-icon">🔐</span>
+          <span>Admin</span>
+        </button>
+      </div>
+
+      <!-- AUDIENCE FORM -->
+      <div class="form-panel active" id="panel-audience">
+        <div class="fg">
+          <label>Email</label>
+          <div class="inp-wrap">
+            <input type="email" id="aEmail" placeholder="apna@email.com" autocomplete="email"/>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <div class="inp-wrap">
+            <input type="password" id="aPass" placeholder="Password" autocomplete="current-password"/>
+            <button class="eye-btn" onclick="toggleEye('aPass',this)">👁</button>
+          </div>
+        </div>
+        <button class="btn-login" onclick="audienceLogin()">
+          Login <span class="arrow">→</span>
+        </button>
+        <div class="err-box" id="aErr">Email ya password galat hai. Dobara try karo.</div>
+        <div class="divider">ya</div>
+        <button class="btn-guest" onclick="guestLogin()">👤 Guest ke roop mein continue karo</button>
+        <div class="signup-link-row">
+          Naya account nahi hai? <a onclick="openSignup()">Sign Up karo ↑</a>
+        </div>
+      </div>
+
+      <!-- ADMIN FORM -->
+      <div class="form-panel" id="panel-admin">
+        <div class="admin-notice">
+          <strong>🔐 Restricted — Admin Only</strong><br>
+          Sirf authorized admins yahan access kar sakte hain. Yeh credentials kisi ke saath share mat karo.
+        </div>
+        <div class="fg">
+          <label>Admin Username</label>
+          <input type="text" id="adUser" placeholder="Username" autocomplete="off" spellcheck="false"/>
+        </div>
+        <div class="fg">
+          <label>Admin Password</label>
+          <div class="inp-wrap">
+            <input type="password" id="adPass" placeholder="Password" autocomplete="off"/>
+            <button class="eye-btn" onclick="toggleEye('adPass',this)">👁</button>
+          </div>
+        </div>
+        <button class="btn-login" onclick="adminLogin()">
+          Admin Login <span class="arrow">→</span>
+        </button>
+        <div class="err-box" id="adErr">Galat credentials. Authorized admin se contact karo.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SIGN UP SLIDE PANEL -->
+<div class="signup-overlay" id="signupOverlay" onclick="if(event.target===this)closeSignup()">
+  <div class="signup-box">
+    <div class="su-head">
+      <h2>✨ Sign Up</h2>
+      <button class="su-close" onclick="closeSignup()">✕</button>
+    </div>
+    <div class="su-grid">
+      <div class="fg"><label>Full Name</label><input id="suName" placeholder="Apna naam"/></div>
+      <div class="fg"><label>Email</label><input type="email" id="suEmail" placeholder="email@example.com"/></div>
+    </div>
+    <div class="su-grid">
+      <div class="fg">
+        <label>Password</label>
+        <div class="inp-wrap">
+          <input type="password" id="suPass" placeholder="Min 6 characters"/>
+          <button class="eye-btn" onclick="toggleEye('suPass',this)">👁</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Confirm Password</label>
+        <input type="password" id="suPass2" placeholder="Dobara likho"/>
+      </div>
+    </div>
+    <button class="btn-login" onclick="doSignup()">Account Banao <span class="arrow">→</span></button>
+    <div class="err-box" id="suErr"></div>
+    <div class="suc-box" id="suSuc"></div>
+    <p style="font-size:.76rem;color:var(--muted);margin-top:14px;text-align:center">
+      Already account hai? <a style="color:var(--accent2);cursor:pointer;font-weight:700" onclick="closeSignup()">Login karo</a>
+    </p>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-txt" id="loadingTxt">Loading...</div>
+</div>
+
+<script>
+// ─── SHARED STORAGE KEYS (same across all 3 files) ───
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d}catch{return d}};
+const SS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const GU=()=>LS('cs_u',[]);
+const GAP=()=>LS('cs_ap','admin123');
+const GAU=()=>LS('cs_au','admin');
+
+// Populate poster row
+const movies=LS('cs_m',[{emoji:'🎬'},{emoji:'🎥'},{emoji:'🎞'},{emoji:'🍿'},{emoji:'⚡'}]);
+const pr=document.getElementById('posterRow');
+movies.slice(0,6).forEach(m=>{
+  const d=document.createElement('div');d.className='poster-thumb';
+  if(m.thumb){const img=document.createElement('img');img.src=m.thumb;d.appendChild(img);}
+  else d.textContent=m.emoji||'🎬';
+  pr.appendChild(d);
+});
+
+// Role switch
+function setRole(role){
+  document.getElementById('roleAudience').classList.toggle('active',role==='audience');
+  document.getElementById('roleAdmin').classList.toggle('active',role==='admin');
+  document.querySelectorAll('.form-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+role).classList.add('active');
+}
+
+// Eye toggle
+function toggleEye(id,btn){
+  const inp=document.getElementById(id);
+  inp.type=inp.type==='password'?'text':'password';
+  btn.textContent=inp.type==='password'?'👁':'🙈';
+}
+
+// Show loading
+function showLoading(txt='Opening...'){
+  document.getElementById('loadingTxt').textContent=txt;
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+
+// AUDIENCE LOGIN
+function audienceLogin(){
+  const email=document.getElementById('aEmail').value.trim();
+  const pass=document.getElementById('aPass').value;
+  const err=document.getElementById('aErr');
+  err.style.display='none';
+  if(!email||!pass){err.textContent='Email aur password dono bharo!';err.style.display='block';return;}
+  const found=GU().find(x=>x.email===email&&x.pass===pass);
+  if(found){
+    // Save session
+    SS('cs_session',{name:found.name,email:found.email,role:'user',time:Date.now()});
+    showLoading('🎬 Audience panel khul raha hai...');
+    setTimeout(()=>window.open('cinestar-site.html','_blank'),600);
+    setTimeout(()=>document.getElementById('loadingOverlay').classList.remove('show'),1500);
+    return;
+  }
+  err.style.display='block';
+  setTimeout(()=>err.style.display='none',4000);
+}
+
+// GUEST LOGIN
+function guestLogin(){
+  SS('cs_session',{name:'Guest',email:'guest_'+Date.now(),role:'guest',time:Date.now()});
+  showLoading('👤 Guest mode mein ja rahe ho...');
+  setTimeout(()=>window.open('cinestar-site.html','_blank'),600);
+  setTimeout(()=>document.getElementById('loadingOverlay').classList.remove('show'),1500);
+}
+
+// ADMIN LOGIN
+function adminLogin(){
+  const user=document.getElementById('adUser').value.trim();
+  const pass=document.getElementById('adPass').value;
+  const err=document.getElementById('adErr');
+  err.style.display='none';
+  if(!user||!pass){err.textContent='Username aur password dono bharo!';err.style.display='block';return;}
+  if(user===GAU()&&pass===GAP()){
+    SS('cs_session',{name:'Admin',email:'admin@cinestar.com',role:'admin',time:Date.now()});
+    showLoading('🔐 Admin panel khul raha hai...');
+    setTimeout(()=>window.open('cinestar-admin.html','_blank'),600);
+    setTimeout(()=>document.getElementById('loadingOverlay').classList.remove('show'),1500);
+    return;
+  }
+  err.style.display='block';
+  setTimeout(()=>err.style.display='none',4000);
+}
+
+// SIGN UP
+function openSignup(){
+  document.getElementById('signupOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeSignup(){
+  document.getElementById('signupOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+function doSignup(){
+  const name=document.getElementById('suName').value.trim();
+  const email=document.getElementById('suEmail').value.trim();
+  const pass=document.getElementById('suPass').value;
+  const pass2=document.getElementById('suPass2').value;
+  const err=document.getElementById('suErr');
+  const suc=document.getElementById('suSuc');
+  err.style.display='none';suc.style.display='none';
+  if(!name||!email||!pass){err.textContent='Sab fields bharo!';err.style.display='block';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='Valid email dalo';err.style.display='block';return;}
+  if(pass.length<6){err.textContent='Password kam se kam 6 characters ka hona chahiye';err.style.display='block';return;}
+  if(pass!==pass2){err.textContent='Passwords match nahi kar rahe';err.style.display='block';return;}
+  const users=GU();
+  if(users.find(x=>x.email===email)){err.textContent='Yeh email already registered hai';err.style.display='block';return;}
+  users.push({name,email,pass,role:'user',joined:new Date().toISOString().split('T')[0]});
+  SS('cs_u',users);
+  suc.textContent='✅ Account ban gaya! Ab email se login karo.';suc.style.display='block';
+  setTimeout(()=>{
+    closeSignup();
+    document.getElementById('aEmail').value=email;
+    setRole('audience');
+  },2000);
+}
+
+// Enter key support
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeSignup();
+  if(e.key==='Enter'){
+    const ap=document.getElementById('panel-audience');
+    const adp=document.getElementById('panel-admin');
+    if(ap.classList.contains('active'))audienceLogin();
+    else if(adp.classList.contains('active'))adminLogin();
+  }
+});
+
+// Apply theme color from settings
+(function(){
+  const set=LS('cs_set',{theme:'red'});
+  const themes={red:'#e50914',blue:'#2563eb',green:'#16a34a',purple:'#7c3aed',gold:'#d97706',pink:'#db2777',cyan:'#0891b2',orange:'#ea580c'};
+  const c=themes[set.theme]||'#e50914';
+  document.documentElement.style.setProperty('--accent',c);
+  // Update logo
+  const nm=set.siteName||'CineStar';
+  const half=Math.ceil(nm.length/2);
+  document.querySelector('.brand-logo').innerHTML=nm.slice(0,half)+'<span>'+nm.slice(half)+'</span>';
+  document.querySelector('.r-logo').innerHTML=nm.slice(0,half)+'<span>'+nm.slice(half)+'</span>';
+  document.title=nm+' – Login';
+})();
+</script>
+</body>
+</html>

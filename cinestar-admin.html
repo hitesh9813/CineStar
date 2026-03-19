@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CineStar – Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0c10;--surface:#13151c;--card:#1a1d27;--accent:#e50914;--accent2:#f5a623;--text:#e8e8e8;--muted:#7a7f94;--border:#252836;--green:#16a34a}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body.th-blue{--accent:#2563eb;--accent2:#38bdf8}body.th-green{--accent:#16a34a;--accent2:#86efac}body.th-purple{--accent:#7c3aed;--accent2:#c084fc}body.th-gold{--accent:#d97706;--accent2:#fcd34d}body.th-pink{--accent:#db2777;--accent2:#f9a8d4}body.th-cyan{--accent:#0891b2;--accent2:#67e8f9}body.th-orange{--accent:#ea580c;--accent2:#fb923c}
+
+/* AUTH GATE */
+#authGate{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#authGate .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#authGate p{color:var(--muted);font-size:.88rem}
+
+.wrap{display:flex;min-height:100vh}
+.sidebar{width:240px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+.s-logo{padding:20px 18px 16px;font-family:'Bebas Neue',cursive;font-size:1.7rem;letter-spacing:2px;color:var(--accent);border-bottom:1px solid var(--border)}
+.s-logo span{color:var(--accent2)}
+.s-logo small{display:block;font-family:'Nunito',sans-serif;font-size:.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.s-nav{flex:1;padding:10px 0;overflow-y:auto}
+.s-item{display:flex;align-items:center;gap:10px;padding:10px 18px;cursor:pointer;font-weight:700;font-size:.84rem;color:var(--muted);transition:background .2s,color .2s;border-left:3px solid transparent;user-select:none}
+.s-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.s-item.active{background:rgba(229,9,20,.12);color:var(--accent);border-left-color:var(--accent)}
+.s-icon{font-size:.95rem;width:18px;text-align:center}
+.s-foot{padding:14px 18px;border-top:1px solid var(--border)}
+.a-user{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.a-av{width:34px;height:34px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
+.a-info .aname{font-size:.83rem;font-weight:700}
+.a-info .arole{font-size:.68rem;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.s-btn{width:100%;background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:6px;font-size:.75rem;cursor:pointer;margin-top:4px;transition:all .2s;font-family:inherit}
+.s-btn:hover{border-color:var(--accent);color:var(--accent)}
+.s-btn.g:hover{border-color:#16a34a;color:#16a34a}
+
+.main{flex:1;overflow-y:auto;min-width:0}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 22px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar h2{font-size:1rem;font-weight:800}
+.body{padding:22px}
+.sec{display:none}.sec.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
+.card h3{font-size:.95rem;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px}
+.sic{font-size:1.6rem;width:44px;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.sv{font-family:'Bebas Neue',cursive;font-size:1.9rem;letter-spacing:1px;line-height:1}
+.sl{font-size:.73rem;color:var(--muted);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.ifg{margin-bottom:13px}
+.il{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:4px;letter-spacing:.4px;text-transform:uppercase}
+.inp{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.84rem;outline:none;transition:border-color .2s;font-family:inherit;resize:vertical}
+.inp:focus{border-color:var(--accent)}
+.btnp{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:9px 20px;font-weight:700;font-size:.83rem;cursor:pointer;transition:background .2s;font-family:inherit}
+.btnp:hover{background:#c0070f}
+.btns{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:9px 18px;font-weight:700;font-size:.83rem;cursor:pointer;font-family:inherit}
+.btndel{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3);border-radius:6px;padding:5px 11px;font-size:.76rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;white-space:nowrap}
+.btndel:hover{background:rgba(239,68,68,.25)}
+.btnedit{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.3);border-radius:6px;padding:5px 11px;font-size:.76rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;white-space:nowrap}
+.btnedit:hover{background:rgba(59,130,246,.25)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:8px 11px;border-bottom:1px solid var(--border);font-weight:700}
+.tbl td{padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.04);font-size:.83rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.qp{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.66rem;font-weight:800}
+.q4{background:#7c3aed;color:#fff}.qh{background:#0284c7;color:#fff}.qf{background:#059669;color:#fff}
+.abtns{display:flex;gap:5px;align-items:center}
+
+/* THUMBNAIL */
+.tup{border:2px dashed var(--border);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;background:var(--surface);position:relative}
+.tup:hover{border-color:var(--accent);background:rgba(229,9,20,.04)}
+.tup-preview{width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-top:10px;display:none}
+.tup-icon{font-size:1.8rem;margin-bottom:5px}
+.tup-txt{font-size:.8rem;color:var(--muted)}
+.tup-txt b{color:var(--accent)}
+
+/* CAT CHIPS */
+.cat-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.cat-chip{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:.79rem;font-weight:700}
+.cat-chip button{background:none;border:none;color:#f87171;cursor:pointer;font-size:.82rem;padding:0;line-height:1}
+
+/* THEME GRID */
+.theme-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px}
+.tc{border:2px solid var(--border);border-radius:9px;padding:11px;cursor:pointer;transition:border-color .2s,transform .15s;text-align:center}
+.tc:hover{transform:scale(1.03)}.tc.sel{border-color:var(--accent)}
+.tc-prev{height:44px;border-radius:5px;margin-bottom:6px}
+.tc-name{font-size:.74rem;font-weight:700}
+
+/* EDIT MODAL */
+.mover{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center}
+.mover.open{display:flex}
+.emod{background:var(--surface);border:1px solid var(--border);border-radius:16px;max-width:620px;width:95%;max-height:92vh;overflow-y:auto;position:relative;animation:pop .25s ease;padding:26px}
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+.emod h2{font-size:1.1rem;font-weight:800;margin-bottom:18px}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;z-index:9999;background:#16a34a;color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;font-size:.84rem;box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.err{background:#dc2626}
+
+/* ERRMSG */
+.errmsg{color:#f87171;font-size:.78rem;margin-top:6px;display:none}
+
+@media(max-width:768px){
+  .wrap{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative}
+  .s-nav{display:flex;flex-direction:row;overflow-x:auto;padding:6px}
+  .s-item{padding:8px 12px;border-left:none;border-bottom:2px solid transparent;flex-shrink:0;font-size:.75rem}
+  .s-item.active{border-left:none;border-bottom-color:var(--accent)}
+  .row2,.row3{grid-template-columns:1fr}
+  .body{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH CHECK -->
+<div id="authGate"><div class="spinner"></div><p>Checking admin access...</p></div>
+
+<div class="wrap" id="adminWrap" style="display:none">
+  <div class="sidebar">
+    <div class="s-logo" id="sLogo">Cine<span>Star</span><small>Admin Panel</small></div>
+    <div class="s-nav">
+      <div class="s-item active" data-sec="dashboard"><span class="s-icon">📊</span>Dashboard</div>
+      <div class="s-item" data-sec="movies"><span class="s-icon">🎬</span>Movies</div>
+      <div class="s-item" data-sec="series"><span class="s-icon">📺</span>Web Series</div>
+      <div class="s-item" data-sec="cats"><span class="s-icon">📂</span>Categories</div>
+      <div class="s-item" data-sec="theme"><span class="s-icon">🎨</span>Theme</div>
+      <div class="s-item" data-sec="users"><span class="s-icon">👥</span>Users</div>
+      <div class="s-item" data-sec="settings"><span class="s-icon">⚙️</span>Settings</div>
+    </div>
+    <div class="s-foot">
+      <div class="a-user"><div class="a-av">A</div><div class="a-info"><div class="aname">Admin</div><div class="arole">Administrator</div></div></div>
+      <button class="s-btn" onclick="logout()">🚪 Logout</button>
+      <button class="s-btn g" onclick="window.open('cinestar-site.html','_blank')">🌐 View Site</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar"><h2 id="pgTitle">📊 Dashboard</h2><span style="font-size:.75rem;color:var(--muted)" id="dt"></span></div>
+    <div class="body">
+
+      <!-- DASHBOARD -->
+      <div class="sec active" id="sec-dashboard">
+        <div class="stats" id="statsG"></div>
+        <div class="card"><h3>🕐 Recently Added Movies</h3><div style="overflow-x:auto"><table class="tbl" id="recentTbl"></table></div></div>
+      </div>
+
+      <!-- MOVIES -->
+      <div class="sec" id="sec-movies">
+        <div class="card">
+          <h3>➕ Add New Movie</h3>
+          <div class="row2">
+            <div class="ifg"><label class="il">Movie Title *</label><input class="inp" id="mT" placeholder="Kalki 2898 AD"/></div>
+            <div class="ifg"><label class="il">Year *</label><input class="inp" id="mY" placeholder="2024" type="number"/></div>
+          </div>
+          <div class="row3">
+            <div class="ifg"><label class="il">Genre *</label><input class="inp" id="mG" placeholder="Action/Drama"/></div>
+            <div class="ifg"><label class="il">Rating (0-10)</label><input class="inp" id="mR" placeholder="8.5" type="number" step="0.1"/></div>
+            <div class="ifg"><label class="il">Quality</label><select class="inp" id="mQ"><option>HD</option><option>Full HD</option><option>4K</option><option>480p</option><option>360p</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="ifg"><label class="il">Language</label><input class="inp" id="mL" placeholder="Hindi, Telugu"/></div>
+            <div class="ifg"><label class="il">Category</label><select class="inp" id="mCat"></select></div>
+          </div>
+          <div class="ifg"><label class="il">Description</label><textarea class="inp" id="mD" rows="2" placeholder="Movie description..."></textarea></div>
+          <div class="row2">
+            <div class="ifg"><label class="il">Watch Link</label><input class="inp" id="mW" placeholder="https://..."/></div>
+            <div class="ifg"><label class="il">Download Link</label><input class="inp" id="mDL" placeholder="https://..."/></div>
+          </div>
+          <div class="ifg">
+            <label class="il">🖼 Thumbnail (JPG/PNG)</label>
+            <div class="tup" id="mTA" onclick="document.getElementById('mTF').click()">
+              <input type="file" id="mTF" accept="image/*" style="display:none" onchange="prevThumb(this,'mTP','mTA')"/>
+              <div class="tup-icon">🖼</div>
+              <div class="tup-txt"><b>Click karke upload karo</b> — .jpg .png .webp</div>
+              <img id="mTP" class="tup-preview"/>
+            </div>
+          </div>
+          <button class="btnp" onclick="addMovie()">➕ Add Movie</button>
+        </div>
+        <div class="card">
+          <h3>🎬 All Movies <span id="mCnt" style="font-family:'Nunito';font-size:.8rem;color:var(--muted);font-weight:600"></span></h3>
+          <div style="overflow-x:auto"><table class="tbl" id="mTbl"></table></div>
+        </div>
+      </div>
+
+      <!-- SERIES -->
+      <div class="sec" id="sec-series">
+        <div class="card">
+          <h3>➕ Add Web Series</h3>
+          <div class="row2">
+            <div class="ifg"><label class="il">Title *</label><input class="inp" id="sT" placeholder="Mirzapur S3"/></div>
+            <div class="ifg"><label class="il">Year</label><input class="inp" id="sY" placeholder="2024" type="number"/></div>
+          </div>
+          <div class="row3">
+            <div class="ifg"><label class="il">Genre</label><input class="inp" id="sG" placeholder="Crime/Drama"/></div>
+            <div class="ifg"><label class="il">Rating</label><input class="inp" id="sR" placeholder="8.5" type="number" step="0.1"/></div>
+            <div class="ifg"><label class="il">Quality</label><select class="inp" id="sQ"><option>HD</option><option>Full HD</option><option>4K</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="ifg"><label class="il">Language</label><input class="inp" id="sL" placeholder="Hindi"/></div>
+            <div class="ifg"><label class="il">Watch Link</label><input class="inp" id="sW" placeholder="https://..."/></div>
+          </div>
+          <div class="ifg"><label class="il">Description</label><textarea class="inp" id="sD" rows="2" placeholder="Description..."></textarea></div>
+          <div class="ifg"><label class="il">Download Link</label><input class="inp" id="sDL" placeholder="https://..."/></div>
+          <div class="ifg">
+            <label class="il">🖼 Thumbnail</label>
+            <div class="tup" id="sTA" onclick="document.getElementById('sTF').click()">
+              <input type="file" id="sTF" accept="image/*" style="display:none" onchange="prevThumb(this,'sTP','sTA')"/>
+              <div class="tup-icon">🖼</div>
+              <div class="tup-txt"><b>Click karke upload karo</b> — .jpg .png .webp</div>
+              <img id="sTP" class="tup-preview"/>
+            </div>
+          </div>
+          <button class="btnp" onclick="addSeries()">➕ Add Series</button>
+        </div>
+        <div class="card"><h3>📺 All Web Series</h3><div style="overflow-x:auto"><table class="tbl" id="sTbl"></table></div></div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="sec" id="sec-cats">
+        <div class="card">
+          <h3>📂 Manage Categories</h3>
+          <p style="color:var(--muted);font-size:.82rem;margin-bottom:14px">Categories add karo — yeh site ke navbar aur home page mein sections ke roop mein dikhte hain.</p>
+          <div style="display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px">
+            <div class="ifg" style="flex:1;min-width:140px;margin-bottom:0"><label class="il">Category Name</label><input class="inp" id="cName" placeholder="Hollywood"/></div>
+            <div class="ifg" style="margin-bottom:0"><label class="il">Emoji</label><input class="inp" id="cEmoji" placeholder="🎥" style="width:68px"/></div>
+            <button class="btnp" onclick="addCat()">+ Add</button>
+          </div>
+          <div class="cat-chips" id="catChips"></div>
+        </div>
+      </div>
+
+      <!-- THEME -->
+      <div class="sec" id="sec-theme">
+        <div class="card"><h3>🎨 Site Theme</h3><div class="theme-g" id="themeG"></div></div>
+        <div class="card">
+          <h3>🏷️ Site Name</h3>
+          <div class="row2">
+            <div class="ifg"><label class="il">Site Name</label><input class="inp" id="siteName" placeholder="CineStar"/></div>
+            <div class="ifg"><label class="il">Tagline</label><input class="inp" id="siteTag" placeholder="Movies · Web Series"/></div>
+          </div>
+          <button class="btnp" onclick="saveSettings()">💾 Save</button>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="sec" id="sec-users">
+        <div class="card"><h3>👥 Registered Users</h3><table class="tbl" id="uTbl"></table></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="sec" id="sec-settings">
+        <div class="card">
+          <h3>🔐 Admin Password Change</h3>
+          <div class="ifg"><label class="il">Current Password</label><input class="inp" id="curP" type="password" placeholder="Current password"/></div>
+          <div class="ifg"><label class="il">New Password</label><input class="inp" id="newP" type="password" placeholder="New password (min 6 chars)"/></div>
+          <div class="ifg"><label class="il">Confirm</label><input class="inp" id="newP2" type="password" placeholder="Confirm new password"/></div>
+          <button class="btnp" onclick="changePass()">Update Password</button>
+          <div class="errmsg" id="passErr"></div>
+        </div>
+        <div class="card">
+          <h3>⚠️ Danger Zone</h3>
+          <p style="color:var(--muted);font-size:.82rem;margin-bottom:12px">Sab movies, series aur categories default par reset karo.</p>
+          <button class="btndel" style="font-size:.84rem;padding:9px 18px" onclick="resetAll()">🗑 Reset All Data</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="mover" id="editOver" onclick="if(event.target===this)closeEdit()">
+  <div class="emod">
+    <h2 id="editH">✏️ Edit</h2>
+    <input type="hidden" id="eId"/><input type="hidden" id="eType"/>
+    <div class="row2">
+      <div class="ifg"><label class="il">Title *</label><input class="inp" id="eT"/></div>
+      <div class="ifg"><label class="il">Year</label><input class="inp" id="eY" type="number"/></div>
+    </div>
+    <div class="row3">
+      <div class="ifg"><label class="il">Genre</label><input class="inp" id="eG"/></div>
+      <div class="ifg"><label class="il">Rating</label><input class="inp" id="eR" type="number" step="0.1"/></div>
+      <div class="ifg"><label class="il">Quality</label><select class="inp" id="eQ"><option>HD</option><option>Full HD</option><option>4K</option><option>480p</option><option>360p</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="ifg"><label class="il">Language</label><input class="inp" id="eL"/></div>
+      <div class="ifg" id="eCW"><label class="il">Category</label><select class="inp" id="eCat"></select></div>
+    </div>
+    <div class="ifg"><label class="il">Description</label><textarea class="inp" id="eD" rows="3"></textarea></div>
+    <div class="row2">
+      <div class="ifg"><label class="il">Watch Link</label><input class="inp" id="eW"/></div>
+      <div class="ifg"><label class="il">Download Link</label><input class="inp" id="eDL"/></div>
+    </div>
+    <div class="ifg">
+      <label class="il">🖼 Update Thumbnail</label>
+      <div class="tup" onclick="document.getElementById('eTF').click()">
+        <input type="file" id="eTF" accept="image/*" style="display:none" onchange="prevThumb(this,'eTP',null)"/>
+        <div class="tup-icon" id="eTI">🖼</div>
+        <div class="tup-txt" id="eTTxt"><b>Upload new thumbnail</b></div>
+        <img id="eTP" class="tup-preview"/>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;margin-top:10px">
+      <button class="btnp" onclick="saveEdit()">💾 Save Changes</button>
+      <button class="btns" onclick="closeEdit()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STORAGE ───
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d}catch{return d}};
+const SS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const DEF_MOVIES=[
+  {id:1,title:'Kalki 2898 AD',year:'2024',genre:'Action/Sci-Fi',rating:'8.4',quality:'4K',thumb:'',lang:'Hindi',desc:'A mythological sci-fi epic set in 2898 AD.',watchLink:'',dlLink:'',cat:'bollywood'},
+  {id:2,title:'Animal',year:'2023',genre:'Action/Drama',rating:'7.8',quality:'HD',thumb:'',lang:'Hindi',desc:'Ranbir Kapoor plays a violent, obsessive son.',watchLink:'',dlLink:'',cat:'bollywood'},
+  {id:3,title:'Stree 2',year:'2024',genre:'Horror/Comedy',rating:'8.1',quality:'HD',thumb:'',lang:'Hindi',desc:'The iconic horror-comedy returns.',watchLink:'',dlLink:'',cat:'bollywood'},
+  {id:4,title:'Oppenheimer',year:'2023',genre:'Drama/History',rating:'8.5',quality:'4K',thumb:'',lang:'English',desc:"Nolan's epic about the Manhattan Project.",watchLink:'',dlLink:'',cat:'hollywood'},
+  {id:5,title:'Dune Part 2',year:'2024',genre:'Sci-Fi',rating:'8.8',quality:'4K',thumb:'',lang:'English',desc:'Paul Atreides unites with the Fremen.',watchLink:'',dlLink:'',cat:'hollywood'},
+  {id:6,title:'Pushpa 2',year:'2024',genre:'Action/Drama',rating:'8.9',quality:'4K',thumb:'',lang:'Telugu',desc:'Allu Arjun returns as Pushpa Raj.',watchLink:'',dlLink:'',cat:'south'},
+  {id:7,title:'RRR',year:'2022',genre:'Action/Drama',rating:'8.0',quality:'4K',thumb:'',lang:'Telugu',desc:'Two legendary Indian revolutionaries.',watchLink:'',dlLink:'',cat:'south'},
+];
+const DEF_SERIES=[
+  {id:101,title:'Mirzapur S3',year:'2024',genre:'Crime/Drama',rating:'8.5',quality:'HD',thumb:'',lang:'Hindi',desc:'The saga continues.',watchLink:'',dlLink:''},
+  {id:102,title:'Panchayat S3',year:'2024',genre:'Drama/Comedy',rating:'9.0',quality:'HD',thumb:'',lang:'Hindi',desc:'Abhishek takes on bigger challenges.',watchLink:'',dlLink:''},
+  {id:103,title:'Scam 1992',year:'2020',genre:'Drama/Biography',rating:'9.6',quality:'HD',thumb:'',lang:'Hindi',desc:"Harshad Mehta's rise and fall.",watchLink:'',dlLink:''},
+];
+const DEF_CATS=[{id:'bollywood',name:'Bollywood',emoji:'🎬'},{id:'hollywood',name:'Hollywood',emoji:'🎥'},{id:'south',name:'South Indian',emoji:'🎭'}];
+const THEMES=[
+  {id:'red',name:'🔴 Red',c1:'#e50914',c2:'#f5a623'},{id:'blue',name:'🔵 Blue',c1:'#2563eb',c2:'#38bdf8'},
+  {id:'green',name:'🟢 Green',c1:'#16a34a',c2:'#86efac'},{id:'purple',name:'🟣 Purple',c1:'#7c3aed',c2:'#c084fc'},
+  {id:'gold',name:'🟡 Gold',c1:'#d97706',c2:'#fcd34d'},{id:'pink',name:'🩷 Pink',c1:'#db2777',c2:'#f9a8d4'},
+  {id:'cyan',name:'🩵 Cyan',c1:'#0891b2',c2:'#67e8f9'},{id:'orange',name:'🟠 Orange',c1:'#ea580c',c2:'#fb923c'},
+];
+const GM=()=>LS('cs_m',DEF_MOVIES);
+const GS=()=>LS('cs_s',DEF_SERIES);
+const GC=()=>LS('cs_c',DEF_CATS);
+const GU=()=>LS('cs_u',[]);
+const GSet=()=>LS('cs_set',{theme:'red',siteName:'CineStar',tagline:'Movies · Web Series · Downloads'});
+const GAP=()=>LS('cs_ap','admin123');
+const GAU=()=>LS('cs_au','admin');
+
+// ─── AUTH CHECK ───
+(function(){
+  const sess=LS('cs_session',null);
+  if(!sess||sess.role!=='admin'||(Date.now()-sess.time>8*60*60*1000)){
+    document.getElementById('authGate').innerHTML='<p style="color:#f87171;font-size:.9rem">⛔ Admin access required.</p><p style="color:var(--muted);font-size:.8rem;margin-top:8px">Please login from the login page.</p><button onclick="window.location.href=\'cinestar-login.html\'" style="margin-top:16px;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-weight:700;cursor:pointer;font-family:inherit">← Go to Login</button>';
+    return;
+  }
+  document.getElementById('authGate').style.display='none';
+  document.getElementById('adminWrap').style.display='flex';
+  applyTheme();init();
+})();
+
+function init(){
+  setInterval(()=>{const el=document.getElementById('dt');if(el)el.textContent=new Date().toLocaleString('en-IN')},1000);
+  document.querySelectorAll('.s-item').forEach(item=>{
+    item.onclick=function(){
+      document.querySelectorAll('.s-item').forEach(x=>x.classList.remove('active'));
+      this.classList.add('active');
+      const s=this.dataset.sec;
+      document.querySelectorAll('.sec').forEach(x=>x.classList.remove('active'));
+      document.getElementById('sec-'+s).classList.add('active');
+      const titles={dashboard:'📊 Dashboard',movies:'🎬 Manage Movies',series:'📺 Web Series',cats:'📂 Categories',theme:'🎨 Theme',users:'👥 Users',settings:'⚙️ Settings'};
+      document.getElementById('pgTitle').textContent=titles[s]||s;
+      if(s==='dashboard')renderDash();
+      if(s==='movies'){renderMTbl();fillCatSel('mCat');}
+      if(s==='series')renderSTbl();
+      if(s==='cats')renderCats();
+      if(s==='theme')renderTheme();
+      if(s==='users')renderUsers();
+      if(s==='settings'){const st=GSet();document.getElementById('siteName').value=st.siteName;document.getElementById('siteTag').value=st.tagline;}
+    };
+  });
+  renderDash();
+}
+function applyTheme(){
+  const s=GSet();const th=THEMES.find(t=>t.id===s.theme)||THEMES[0];
+  document.body.className='th-'+th.id;
+  document.documentElement.style.setProperty('--accent',th.c1);
+  document.documentElement.style.setProperty('--accent2',th.c2);
+  const nm=s.siteName||'CineStar';document.title=nm+' – Admin';
+  const half=Math.ceil(nm.length/2);
+  const sl=document.getElementById('sLogo');
+  if(sl)sl.innerHTML=nm.slice(0,half)+'<span>'+nm.slice(half)+'</span><small>Admin Panel</small>';
+}
+function qc(q){return q==='4K'?'q4':q==='Full HD'?'qf':'qh'}
+function prevThumb(inp,prevId,areaId){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{
+    const img=document.getElementById(prevId);img.src=e.target.result;img.style.display='block';
+    const area=areaId?document.getElementById(areaId):inp.closest('.tup');
+    if(area){const ic=area.querySelector('.tup-icon');const tx=area.querySelector('.tup-txt');if(ic)ic.style.display='none';if(tx)tx.style.display='none';}
+  };r.readAsDataURL(f);
+}
+async function readThumb(id){
+  const inp=document.getElementById(id);
+  if(!inp||!inp.files||!inp.files[0])return'';
+  return new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsDataURL(inp.files[0]);});
+}
+function fillCatSel(id){
+  const s=document.getElementById(id);if(!s)return;s.innerHTML='';
+  GC().forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.emoji+' '+c.name;s.appendChild(o);});
+  if(!s.options.length){const o=document.createElement('option');o.value='other';o.textContent='Other';s.appendChild(o);}
+}
+function renderDash(){
+  const m=GM(),s=GS(),u=GU(),c=GC();
+  const g=document.getElementById('statsG');g.innerHTML='';
+  [{ic:'🎬',v:m.length,l:'Movies',bg:'rgba(229,9,20,.15)'},{ic:'📺',v:s.length,l:'Web Series',bg:'rgba(37,99,235,.15)'},{ic:'👥',v:u.length,l:'Users',bg:'rgba(22,163,74,.15)'},{ic:'📂',v:c.length,l:'Categories',bg:'rgba(245,166,35,.15)'}]
+  .forEach(st=>{const d=document.createElement('div');d.className='stat';d.innerHTML=`<div class="sic" style="background:${st.bg}">${st.ic}</div><div><div class="sv">${st.v}</div><div class="sl">${st.l}</div></div>`;g.appendChild(d);});
+  const t=document.getElementById('recentTbl');t.innerHTML='<tr><th>Thumb</th><th>Title</th><th>Year</th><th>Quality</th><th>Category</th></tr>';
+  [...m].reverse().slice(0,8).forEach(mv=>{
+    const cat=GC().find(c=>c.id===mv.cat);const tr=document.createElement('tr');
+    const th=mv.thumb?`<img src="${mv.thumb}" style="width:34px;height:50px;object-fit:cover;border-radius:4px">`:'<span style="font-size:1.3rem">🎬</span>';
+    tr.innerHTML=`<td>${th}</td><td style="font-weight:700">${mv.title}</td><td>${mv.year}</td><td><span class="qp ${qc(mv.quality)}">${mv.quality}</span></td><td>${cat?cat.emoji+' '+cat.name:'-'}</td>`;
+    t.appendChild(tr);
+  });
+}
+function renderMTbl(){
+  const m=GM();document.getElementById('mCnt').textContent=`(${m.length})`;
+  const t=document.getElementById('mTbl');
+  t.innerHTML='<tr><th>Thumb</th><th>#</th><th>Title</th><th>Year</th><th>Genre</th><th>Quality</th><th>Category</th><th>Actions</th></tr>';
+  m.forEach((mv,i)=>{
+    const cat=GC().find(c=>c.id===mv.cat);const tr=document.createElement('tr');
+    const th=mv.thumb?`<img src="${mv.thumb}" style="width:34px;height:50px;object-fit:cover;border-radius:4px">`:'<span style="font-size:1.3rem">🎬</span>';
+    tr.innerHTML=`<td>${th}</td><td style="color:var(--muted);font-size:.76rem">${i+1}</td><td style="font-weight:700;min-width:110px">${mv.title}</td><td>${mv.year}</td><td style="min-width:90px">${mv.genre}</td><td><span class="qp ${qc(mv.quality)}">${mv.quality}</span></td><td>${cat?cat.emoji+' '+cat.name:'-'}</td><td><div class="abtns"><button class="btnedit" onclick="openEdit(${mv.id},'movie')">✏️ Edit</button><button class="btndel" onclick="delM(${mv.id})">🗑 Del</button></div></td>`;
+    t.appendChild(tr);
+  });
+}
+async function addMovie(){
+  const title=document.getElementById('mT').value.trim();if(!title){toast('Movie title dalo!','err');return;}
+  const thumb=await readThumb('mTF');
+  const m=GM();
+  m.push({id:Date.now(),title,year:document.getElementById('mY').value||'2024',genre:document.getElementById('mG').value.trim()||'Action',rating:document.getElementById('mR').value||'7.0',quality:document.getElementById('mQ').value,lang:document.getElementById('mL').value.trim()||'Hindi',thumb,desc:document.getElementById('mD').value.trim(),watchLink:document.getElementById('mW').value.trim(),dlLink:document.getElementById('mDL').value.trim(),cat:document.getElementById('mCat').value||'bollywood'});
+  SS('cs_m',m);toast('✅ Movie add: '+title);
+  ['mT','mY','mG','mR','mL','mD','mW','mDL'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('mTF').value='';document.getElementById('mTP').style.display='none';
+  const ta=document.getElementById('mTA');if(ta){const ic=ta.querySelector('.tup-icon');const tx=ta.querySelector('.tup-txt');if(ic)ic.style.display='';if(tx)tx.style.display='';}
+  renderMTbl();renderDash();
+}
+function delM(id){
+  if(!confirm('Yeh movie delete karni hai?'))return;
+  SS('cs_m',GM().filter(m=>m.id!==id));toast('🗑 Movie delete ho gayi');renderMTbl();renderDash();
+}
+function renderSTbl(){
+  const s=GS();const t=document.getElementById('sTbl');
+  t.innerHTML='<tr><th>Thumb</th><th>#</th><th>Title</th><th>Year</th><th>Genre</th><th>Quality</th><th>Actions</th></tr>';
+  s.forEach((sv,i)=>{
+    const tr=document.createElement('tr');
+    const th=sv.thumb?`<img src="${sv.thumb}" style="width:34px;height:50px;object-fit:cover;border-radius:4px">`:'<span style="font-size:1.3rem">📺</span>';
+    tr.innerHTML=`<td>${th}</td><td style="color:var(--muted);font-size:.76rem">${i+1}</td><td style="font-weight:700;min-width:110px">${sv.title}</td><td>${sv.year}</td><td>${sv.genre}</td><td><span class="qp ${qc(sv.quality)}">${sv.quality}</span></td><td><div class="abtns"><button class="btnedit" onclick="openEdit(${sv.id},'series')">✏️ Edit</button><button class="btndel" onclick="delS(${sv.id})">🗑 Del</button></div></td>`;
+    t.appendChild(tr);
+  });
+}
+async function addSeries(){
+  const title=document.getElementById('sT').value.trim();if(!title){toast('Title dalo!','err');return;}
+  const thumb=await readThumb('sTF');
+  const s=GS();
+  s.push({id:Date.now(),title,year:document.getElementById('sY').value||'2024',genre:document.getElementById('sG').value.trim()||'Drama',rating:document.getElementById('sR').value||'7.0',quality:document.getElementById('sQ').value,lang:document.getElementById('sL').value.trim()||'Hindi',thumb,desc:document.getElementById('sD').value.trim(),watchLink:document.getElementById('sW').value.trim(),dlLink:document.getElementById('sDL').value.trim()});
+  SS('cs_s',s);toast('✅ Series add: '+title);
+  ['sT','sY','sG','sR','sL','sD','sW','sDL'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('sTF').value='';document.getElementById('sTP').style.display='none';
+  renderSTbl();renderDash();
+}
+function delS(id){if(!confirm('Delete?'))return;SS('cs_s',GS().filter(s=>s.id!==id));toast('🗑 Series delete');renderSTbl();}
+function openEdit(id,type){
+  const items=type==='movie'?GM():GS();const item=items.find(x=>x.id===id);if(!item)return;
+  document.getElementById('eId').value=id;document.getElementById('eType').value=type;
+  document.getElementById('editH').textContent=type==='movie'?'✏️ Movie Edit':'✏️ Series Edit';
+  document.getElementById('eT').value=item.title||'';document.getElementById('eY').value=item.year||'';
+  document.getElementById('eG').value=item.genre||'';document.getElementById('eR').value=item.rating||'';
+  document.getElementById('eQ').value=item.quality||'HD';document.getElementById('eL').value=item.lang||'';
+  document.getElementById('eD').value=item.desc||'';document.getElementById('eW').value=item.watchLink||'';
+  document.getElementById('eDL').value=item.dlLink||'';
+  const ep=document.getElementById('eTP');ep.style.display=item.thumb?'block':'none';if(item.thumb)ep.src=item.thumb;
+  document.getElementById('eTI').style.display=item.thumb?'none':'';document.getElementById('eTTxt').style.display=item.thumb?'none':'';
+  const cw=document.getElementById('eCW');
+  if(type==='movie'){cw.style.display='block';fillCatSel('eCat');document.getElementById('eCat').value=item.cat||'';}
+  else cw.style.display='none';
+  document.getElementById('editOver').classList.add('open');document.body.style.overflow='hidden';
+}
+async function saveEdit(){
+  const id=parseInt(document.getElementById('eId').value);const type=document.getElementById('eType').value;
+  const items=type==='movie'?GM():GS();const idx=items.findIndex(x=>x.id===id);if(idx===-1)return;
+  const nt=await readThumb('eTF');
+  items[idx]={...items[idx],title:document.getElementById('eT').value.trim()||items[idx].title,year:document.getElementById('eY').value||items[idx].year,genre:document.getElementById('eG').value.trim()||items[idx].genre,rating:document.getElementById('eR').value||items[idx].rating,quality:document.getElementById('eQ').value,lang:document.getElementById('eL').value.trim()||items[idx].lang,desc:document.getElementById('eD').value.trim(),watchLink:document.getElementById('eW').value.trim(),dlLink:document.getElementById('eDL').value.trim(),thumb:nt||items[idx].thumb};
+  if(type==='movie')items[idx].cat=document.getElementById('eCat').value||items[idx].cat;
+  SS(type==='movie'?'cs_m':'cs_s',items);toast('✅ Saved!');closeEdit();
+  if(type==='movie')renderMTbl();else renderSTbl();renderDash();
+}
+function closeEdit(){document.getElementById('editOver').classList.remove('open');document.body.style.overflow='';}
+function renderCats(){
+  const el=document.getElementById('catChips');el.innerHTML='';
+  const cats=GC();if(!cats.length){el.innerHTML='<p style="color:var(--muted);font-size:.82rem">Koi category nahi hai.</p>';return;}
+  cats.forEach(c=>{const d=document.createElement('div');d.className='cat-chip';d.innerHTML=`<span>${c.emoji} ${c.name}</span><button onclick="delCat('${c.id}')">✕</button>`;el.appendChild(d);});
+}
+function addCat(){
+  const name=document.getElementById('cName').value.trim();const emoji=document.getElementById('cEmoji').value.trim()||'📁';
+  if(!name){toast('Naam dalo!','err');return;}
+  const id=name.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+  const cats=GC();if(cats.find(c=>c.id===id)){toast('Already exist karti hai','err');return;}
+  cats.push({id,name,emoji});SS('cs_c',cats);toast('✅ Category: '+name);
+  document.getElementById('cName').value='';document.getElementById('cEmoji').value='';
+  renderCats();fillCatSel('mCat');
+}
+function delCat(id){if(!confirm('Delete?'))return;SS('cs_c',GC().filter(c=>c.id!==id));toast('🗑 Category delete');renderCats();}
+function renderTheme(){
+  const g=document.getElementById('themeG');g.innerHTML='';const cur=GSet().theme;
+  THEMES.forEach(th=>{const d=document.createElement('div');d.className='tc'+(cur===th.id?' sel':'');d.innerHTML=`<div class="tc-prev" style="background:linear-gradient(135deg,${th.c1},${th.c2})"></div><div class="tc-name">${th.name}</div>`;d.onclick=()=>{const s=GSet();s.theme=th.id;SS('cs_set',s);applyTheme();toast('🎨 Theme change!');renderTheme();};g.appendChild(d);});
+}
+function saveSettings(){
+  const s=GSet();s.siteName=document.getElementById('siteName').value.trim()||'CineStar';s.tagline=document.getElementById('siteTag').value.trim();
+  SS('cs_set',s);applyTheme();toast('💾 Saved!');
+}
+function renderUsers(){
+  const t=document.getElementById('uTbl');t.innerHTML='<tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr>';
+  GU().forEach((u,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${u.name}</td><td>${u.email}</td><td>${u.role||'user'}</td><td>${u.joined||'-'}</td>`;t.appendChild(tr);});
+}
+function changePass(){
+  const cur=document.getElementById('curP').value,np=document.getElementById('newP').value,np2=document.getElementById('newP2').value;
+  const err=document.getElementById('passErr');err.style.display='none';
+  if(cur!==GAP()){err.textContent='Current password galat hai';err.style.display='block';return;}
+  if(np.length<6){err.textContent='Min 6 characters chahiye';err.style.display='block';return;}
+  if(np!==np2){err.textContent='Passwords match nahi kar rahe';err.style.display='block';return;}
+  SS('cs_ap',np);toast('🔐 Password update!');['curP','newP','newP2'].forEach(id=>document.getElementById(id).value='');
+}
+function resetAll(){if(!confirm('Sab data reset?'))return;['cs_m','cs_s','cs_c'].forEach(k=>localStorage.removeItem(k));toast('✅ Reset done');renderDash();}
+function logout(){SS('cs_session',null);window.close();setTimeout(()=>window.location.href='cinestar-login.html',300);}
+function toast(msg,type=''){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(type==='err'?' err':'');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEdit();});
+</script>
+</body>
+</html>
